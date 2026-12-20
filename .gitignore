@@ -1,0 +1,21 @@
+# data and generated outputs
+data/
+!data/README.md
+spark-warehouse/
+metastore_db/
+derby.log
+*.parquet
+outputs/
+results/tmp/
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+# secrets
+.env
+*.json.key
+*service-account*.json
+*credentials*.json
+gcp-key*.json
