@@ -1,4 +1,4 @@
--- Q7b. Monthly volume, vendor share and passenger mix.
+-- Q09. Monthly volume, vendor share and passenger mix.
 SELECT
   DATE_TRUNC(pickup_date, MONTH)                             AS month,
   COUNT(*)                                                   AS trips,

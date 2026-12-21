@@ -1,4 +1,4 @@
--- Q5. Peak vs off-peak trip duration, normalised by distance, split by day type.
+-- Q06. Peak vs off-peak trip duration, normalised by distance, split by day type.
 SELECT
   day_type,
   IF(is_peak_hour = 1, 'peak', 'off_peak')            AS period,

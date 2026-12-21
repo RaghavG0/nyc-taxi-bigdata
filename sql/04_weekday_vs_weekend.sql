@@ -1,4 +1,4 @@
--- Q3. Weekday vs weekend demand by hour: average trips per day of that type.
+-- Q04. Weekday vs weekend demand by hour: average trips per day of that type.
 WITH per_hour AS (
   SELECT day_type, pickup_hour,
          COUNT(*) AS trips,

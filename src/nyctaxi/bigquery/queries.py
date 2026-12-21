@@ -123,6 +123,8 @@ def storage_demo(ctx: BQContext, trips_table: str) -> dict:
 
     # unclustered copy with the same partitioning (only clustering differs)
     part_clause = f" PARTITION BY {table.time_partitioning.field}" if partitioned else ""
+    # drop first: CREATE OR REPLACE cannot change the partitioning of an existing table
+    ctx.client.delete_table(unclustered, not_found_ok=True)
     ctx.client.query(f"CREATE OR REPLACE TABLE `{unclustered}`{part_clause} AS SELECT * FROM `{trips}`").result()
 
     def bytes_run(sql):

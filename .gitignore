@@ -19,3 +19,4 @@ __pycache__/
 *service-account*.json
 *credentials*.json
 gcp-key*.json
+docs/report/*.html

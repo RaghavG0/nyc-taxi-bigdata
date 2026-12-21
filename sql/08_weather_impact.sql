@@ -1,4 +1,4 @@
--- Q7a. Rain vs dry days: demand and travel speed (weather joined in Spark).
+-- Q08. Rain vs dry days: demand and travel speed (weather joined in Spark).
 WITH daily AS (
   SELECT pickup_date, ANY_VALUE(is_rain) AS is_rain, ANY_VALUE(precipitation) AS precipitation,
          COUNT(*) AS trips, AVG(speed_kmph) AS avg_speed, AVG(trip_duration) AS avg_duration

@@ -127,7 +127,7 @@ Cost: the table is well under 1 GB, so the ten queries and the storage
 experiment together scan a few GB at most (BigQuery bills a 10 MB minimum per
 table per query). Load jobs are free.
 
-### 6b. Local emulator (what was run for this submission)
+### 6b. Local emulator (used before a Google Cloud project was available)
 
 No Google Cloud credentials were available, so the warehouse code was exercised
 against the open-source

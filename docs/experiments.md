@@ -272,9 +272,40 @@ query, `crosscheck_vs_pandas.json`).
 * Not measured (needs a real project): dry-run bytes, bytes billed, slot time,
   partition pruning, clustering. `--demo-storage` implements these measurements.
 
+## 6b. BigQuery (real Google Cloud project, sandbox)
+
+Run by the project owner on 2026-12-21 from a MacBook (`make bq-load`,
+`make bq-queries`) against a BigQuery **sandbox** project (no billing
+account). Outputs: `results/bigquery/real/`.
+
+* Sandbox constraint: the dataset's default partition expiration is 60 days and
+  cannot be removed; BigQuery expires partitions by partition date, so a
+  `pickup_date`-partitioned table loses every 2016 partition at once. The first
+  attempt created the table with `expiration_ms=5184000000`. The loader now
+  detects this (`BQ_TABLE_LAYOUT=auto`) and builds `trips` without partitions,
+  clustered by `pickup_date, pickup_zone, pickup_hour, day_type`.
+* Load: `trips` 1,445,000 rows (= Parquet) in 8 Parquet load jobs, 183.4 s
+  (upload-bound), logical size 416,415,485 bytes; 5 aggregates loaded with
+  matching row counts (5.0 to 7.0 s each).
+* Queries: 10/10 succeeded; server time 0.20 to 0.82 s; 23.1 to 85.3 MB
+  processed per query (5.6 to 20.5 % of the table), 585.1 MB in total; dry-run
+  bytes equal processed bytes for every query (all cover the full date range).
+  Bytes = rows x referenced column widths (Q01: 1,445,000 x 16 B = 23,120,000).
+* Cross-check (`scripts/crosscheck_sql.py --sql-results results/bigquery/real`):
+  every exact column of all 10 queries matches Pandas; `APPROX_QUANTILES` max
+  relative error 0.16 % (Q05 median) and 0.07 % (Q06 p90).
+* Emulator vs real: 7 of 10 CSVs byte-identical; Q07 differs only in the order
+  of two tied rows; Q05/Q06 differ only in the approximate-quantile columns.
+* Storage experiment (`--demo-storage`) failed: `CREATE OR REPLACE` could not
+  replace a `trips_unclustered` table left partitioned by the first attempt.
+  Fixed (the table is dropped first); not yet re-run, so no clustering or
+  pruning saving is reported.
+* The owner's Spark run on the Mac produced identical row counts at every
+  cleaning step (242 s on that machine).
+
 ## 7. Tests
 
-`pytest -q`: 29 passed, 1 skipped (BigQuery round-trip, needs `BQ_EMULATOR_HOST`).
+`pytest -q`: 38 passed, 1 skipped (BigQuery round-trip, needs `BQ_EMULATOR_HOST`).
 With a fresh bigquery-emulator running (`BQ_EMULATOR_HOST=http://127.0.0.1:9050 pytest -m bigquery`),
 the round-trip test passes as well: 1 passed in 31 s (loads the fixture through the
 real loader, runs all 10 queries, compares top zones with the Spark aggregates).

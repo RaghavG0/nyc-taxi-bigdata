@@ -1,4 +1,4 @@
--- Q1b. Hour-of-day demand: total trips, trips per day, share of all trips.
+-- Q02. Hour-of-day demand: total trips, trips per day, share of all trips.
 SELECT
   pickup_hour,
   COUNT(*)                                                  AS trips,

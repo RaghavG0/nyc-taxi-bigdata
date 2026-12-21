@@ -1,4 +1,4 @@
--- Q6. Zone-level congestion using the ORIGINAL Task 3 label definition.
+-- Q07. Zone-level congestion using the ORIGINAL Task 3 label definition.
 -- congestion_level is a percentile of speed WITHIN each zone-hour bucket
 -- (bottom 33% = High), so every zone has ~33% "High" trips by construction.
 -- Comparing the share of High trips across zones is therefore meaningless;

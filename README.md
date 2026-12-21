@@ -30,11 +30,19 @@ Raw CSV ─► PySpark (schema, cleaning, features, aggregates) ─► Parquet �
 
 ![Pandas vs PySpark scaling](results/benchmark/benchmark_scaling.png)
 
-Status of the BigQuery stage: the loader, schema and SQL were run end to end
-against a **local BigQuery emulator** with all 1,445,000 trips (no Google Cloud
-credentials were available). They have **not** yet been run on real BigQuery,
-so no real bytes-processed or partition-pruning numbers are claimed. Section
-6 of [`docs/reproduction.md`](docs/reproduction.md) gives the commands.
+**BigQuery runs on Google Cloud.** All 1,445,000 trips and 5 aggregate
+tables were loaded into a real BigQuery project, with row counts verified.
+The 10 SQL queries ran in 0.2 to 0.8 s each and read 23 to 85 MB each (6 to
+20 % of the 416 MB table, because only referenced columns are scanned). Every
+exact result matches an independent Pandas recomputation
+([`results/bigquery/real/`](results/bigquery/real)). The project was a
+BigQuery sandbox, whose forced 60-day partition expiration would delete 2016
+date partitions, so the table there is clustered by date instead of
+partitioned. Partition pruning and the clustering saving are not yet measured,
+and none is claimed. Section 6 of [`docs/reproduction.md`](docs/reproduction.md)
+gives the commands.
+
+The full write-up is the [extended report (PDF)](docs/report/NYC_Taxi_Analytics_Report_BigData.pdf).
 
 ## Documentation
 

@@ -1,4 +1,4 @@
--- Q8. Warehouse data-quality checks (should return 0 violations everywhere).
+-- Q10. Warehouse data-quality checks (should return 0 violations everywhere).
 SELECT
   COUNT(*)                                               AS rows_total,
   COUNT(DISTINCT id)                                     AS distinct_ids,
