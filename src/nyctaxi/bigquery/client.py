@@ -16,6 +16,8 @@ partitions.
 
 from __future__ import annotations
 
+from datetime import date
+
 import logging
 import os
 from dataclasses import dataclass
@@ -96,3 +98,35 @@ def ensure_dataset(ctx: BQContext) -> None:
         ds.location = ctx.location
         ctx.client.create_dataset(ds)
         log.info("created dataset %s (%s)", ds_id, ctx.location)
+
+
+class PartitionExpirationError(RuntimeError):
+    """The dataset would expire the (historical) partitions as soon as they are loaded."""
+
+
+def check_partition_expiration(ctx: BQContext, oldest_date: str, today: date | None = None) -> None:
+    """Fail before uploading if the dataset's default partition expiration would drop the data.
+
+    BigQuery expires a column-partitioned table's partitions by their partition
+    date, so a partition older than the expiration is expired immediately. The
+    BigQuery sandbox (no billing account) forces a 60-day default, which removes
+    every 2016 trip right after loading.
+    """
+    if ctx.emulator:
+        return
+    ds = ctx.client.get_dataset(f"{ctx.project}.{ctx.dataset}")
+    ms = ds.default_partition_expiration_ms
+    if not ms:
+        return
+    age_days = ((today or date.today()) - date.fromisoformat(oldest_date)).days
+    exp_days = int(ms) // 86_400_000
+    if age_days < exp_days:
+        return
+    raise PartitionExpirationError(
+        f"dataset {ctx.project}.{ctx.dataset} expires partitions after {exp_days} days, but the oldest "
+        f"partition ({oldest_date}) is {age_days} days old, so BigQuery would drop the loaded rows at once. "
+        "This is the BigQuery sandbox default. Link a billing account to the project (usage stays inside "
+        "the free tier), then run:\n"
+        f"  bq update --default_partition_expiration 0 --default_table_expiration 0 {ctx.project}:{ctx.dataset}\n"
+        "and load again."
+    )

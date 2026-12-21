@@ -89,7 +89,18 @@ Run it on an otherwise idle machine; the script does not control for other load.
    * `roles/bigquery.dataEditor` on the dataset (or on the project, so the
      loader can create the `nyc_taxi` dataset),
    * only for the GCS path: `roles/storage.objectViewer` on the bucket.
-5. Load and query:
+5. **BigQuery sandbox (no billing account):** the sandbox gives every dataset a
+   60-day default partition expiration that cannot be removed. BigQuery expires a
+   partition by its partition date, so every 2016 partition would be dropped as
+   soon as it is loaded. The loader checks this before uploading and stops with
+   instructions. Link a billing account to the project (this data stays inside
+   the free tier), then clear the dataset defaults:
+
+   ```bash
+   bq update --default_partition_expiration 0 --default_table_expiration 0 YOUR_PROJECT:nyc_taxi
+   ```
+
+6. Load and query:
 
 ```bash
 make bq-load       # creates nyc_taxi.trips (partitioned + clustered) and 5 aggregate tables

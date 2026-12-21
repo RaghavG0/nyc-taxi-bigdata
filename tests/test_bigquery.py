@@ -89,3 +89,33 @@ def test_emulator_roundtrip(spark, tmp_path):
     zd = A.zone_demand(trips).toPandas().set_index("pickup_zone")
     for _, r in top.iterrows():
         assert zd.loc[r["pickup_zone"], "trip_count"] == r["trips"]
+
+
+class _FakeDataset:
+    def __init__(self, ms):
+        self.default_partition_expiration_ms = ms
+
+
+class _FakeClient:
+    def __init__(self, ms):
+        self._ms = ms
+
+    def get_dataset(self, _ds_id):
+        return _FakeDataset(self._ms)
+
+
+@pytest.mark.parametrize(
+    "ms, should_fail",
+    [(None, False), (60 * 86_400_000, True), (20 * 365 * 86_400_000, False)],
+)
+def test_partition_expiration_check(ms, should_fail):
+    from datetime import date
+
+    from nyctaxi.bigquery.client import BQContext, PartitionExpirationError, check_partition_expiration
+
+    ctx = BQContext(client=_FakeClient(ms), project="p", dataset="d", location="US", emulator=False)
+    if should_fail:
+        with pytest.raises(PartitionExpirationError, match="bq update --default_partition_expiration 0"):
+            check_partition_expiration(ctx, "2016-01-01", today=date(2026, 12, 21))
+    else:
+        check_partition_expiration(ctx, "2016-01-01", today=date(2026, 12, 21))

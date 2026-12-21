@@ -27,11 +27,20 @@ import logging
 import time
 from pathlib import Path
 
-from nyctaxi.bigquery.client import BigQueryUnavailable, BQContext, ensure_dataset, get_context
+from nyctaxi.bigquery.client import (
+    BigQueryUnavailable,
+    BQContext,
+    PartitionExpirationError,
+    check_partition_expiration,
+    ensure_dataset,
+    get_context,
+)
 from nyctaxi.bigquery.schema import TRIPS_CLUSTERING, TRIPS_PARTITION_FIELD, trips_schema
 from nyctaxi.config import load_settings, setup_logging
 
 log = logging.getLogger(__name__)
+
+OLDEST_PARTITION = "2016-01-01"  # first pickup date in the dataset
 
 AGGREGATE_TABLES = ["zone_demand", "hourly_demand", "hour_of_week_demand", "zone_hour_demand", "daily_weather_demand"]
 
@@ -146,7 +155,13 @@ def load_table(
         expected = parquet_row_count(files)
         stats["rows_in_parquet"] = expected
         if t.num_rows != expected:
-            raise RuntimeError(f"{table_id}: loaded {t.num_rows} rows but Parquet has {expected}")
+            hint = ""
+            if t.time_partitioning is not None and t.time_partitioning.expiration_ms:
+                hint = (
+                    f" (the table expires partitions after {int(t.time_partitioning.expiration_ms) // 86_400_000}"
+                    " days, so old partitions were dropped; see docs/reproduction.md section 6a)"
+                )
+            raise RuntimeError(f"{table_id}: loaded {t.num_rows} rows but Parquet has {expected}{hint}")
     log.info("loaded %s", stats)
     return stats
 
@@ -155,6 +170,7 @@ def run(processed_dir: str, gcs_uri: str | None = None, include_aggregates: bool
     s = settings or load_settings()
     ctx = get_context(s.bigquery)
     ensure_dataset(ctx)
+    check_partition_expiration(ctx, OLDEST_PARTITION)
     create_trips_table(ctx, s.bigquery.trips_table, replace=True)
     trips_files = None if gcs_uri else parquet_files(str(Path(processed_dir) / "trips"))
     out = {
@@ -217,6 +233,8 @@ def main(argv: list[str] | None = None) -> None:
         )
     except BigQueryUnavailable as exc:
         raise SystemExit(f"BigQuery stage skipped: {exc}")
+    except PartitionExpirationError as exc:
+        raise SystemExit(f"BigQuery load stopped before uploading: {exc}")
     out = Path(args.out or Path(s.results_dir) / "bigquery" / "load_stats.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(stats, indent=2, default=str))
