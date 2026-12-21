@@ -1,0 +1,62 @@
+{
+  "spark_version": "4.0.1",
+  "dedupe_mode": "id",
+  "cleaning_steps": [
+    {
+      "step": "raw rows",
+      "rows": 1458644,
+      "removed": null
+    },
+    {
+      "step": "after null-value removal",
+      "rows": 1458644,
+      "removed": 0
+    },
+    {
+      "step": "after duplicate removal (id)",
+      "rows": 1458644,
+      "removed": 0
+    },
+    {
+      "step": "after trip_duration in (0, 7200)",
+      "rows": 1456391,
+      "removed": 2253
+    },
+    {
+      "step": "after passenger_count in (0, 6]",
+      "rows": 1456327,
+      "removed": 64
+    },
+    {
+      "step": "after NYC bounding box",
+      "rows": 1456317,
+      "removed": 10
+    },
+    {
+      "step": "after speed_kmph in (1, 100)",
+      "rows": 1445005,
+      "removed": 11312
+    }
+  ],
+  "validation": {
+    "rows": 1445005,
+    "distinct_ids": 1445005,
+    "min_dur": 1,
+    "max_dur": 7153,
+    "min_speed": 1.0004908908235763,
+    "max_speed": 99.53154005980697,
+    "missing_weather": 0,
+    "min_date": "2016-01-01",
+    "max_date": "2016-06-30",
+    "zones": 730
+  },
+  "outputs": {
+    "trips": "data/processed_idmode/trips",
+    "zone_demand": "data/processed_idmode/aggregates/zone_demand",
+    "hourly_demand": "data/processed_idmode/aggregates/hourly_demand",
+    "hour_of_week_demand": "data/processed_idmode/aggregates/hour_of_week_demand",
+    "zone_hour_demand": "data/processed_idmode/aggregates/zone_hour_demand",
+    "daily_weather_demand": "data/processed_idmode/aggregates/daily_weather_demand"
+  },
+  "elapsed_s": 52.16
+}

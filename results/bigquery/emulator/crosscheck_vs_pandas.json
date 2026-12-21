@@ -1,0 +1,298 @@
+{
+  "01_daily_trip_volume": {
+    "rows_sql": 182,
+    "rows_expected": 182,
+    "unmatched_keys": 0,
+    "exact_columns": {
+      "trips": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "avg_duration_s": {
+        "mismatches": 0,
+        "max_abs_diff": 0.05
+      },
+      "trips_7d_avg": {
+        "mismatches": 0,
+        "max_abs_diff": 0.05
+      }
+    },
+    "approx_quantile_columns": {},
+    "ok": true
+  },
+  "02_hourly_trip_volume": {
+    "rows_sql": 24,
+    "rows_expected": 24,
+    "unmatched_keys": 0,
+    "exact_columns": {
+      "trips": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "avg_duration_s": {
+        "mismatches": 0,
+        "max_abs_diff": 0.049974
+      },
+      "avg_trips_per_day": {
+        "mismatches": 0,
+        "max_abs_diff": 0.049451
+      },
+      "pct_of_trips": {
+        "mismatches": 0,
+        "max_abs_diff": 0.004983
+      }
+    },
+    "approx_quantile_columns": {},
+    "ok": true
+  },
+  "03_top_pickup_zones": {
+    "rows_sql": 20,
+    "rows_expected": 20,
+    "unmatched_keys": 0,
+    "exact_columns": {
+      "trips": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "centroid_lat": {
+        "mismatches": 0,
+        "max_abs_diff": 4.5e-05
+      },
+      "centroid_lon": {
+        "mismatches": 0,
+        "max_abs_diff": 4.9e-05
+      },
+      "avg_duration_s": {
+        "mismatches": 0,
+        "max_abs_diff": 0.044819
+      },
+      "avg_distance_km": {
+        "mismatches": 0,
+        "max_abs_diff": 0.004866
+      },
+      "pct_of_trips": {
+        "mismatches": 0,
+        "max_abs_diff": 0.004948
+      }
+    },
+    "approx_quantile_columns": {},
+    "ok": true
+  },
+  "04_weekday_vs_weekend": {
+    "rows_sql": 24,
+    "rows_expected": 24,
+    "unmatched_keys": 0,
+    "exact_columns": {
+      "weekday_trips_per_day": {
+        "mismatches": 0,
+        "max_abs_diff": 0.046154
+      },
+      "weekend_trips_per_day": {
+        "mismatches": 0,
+        "max_abs_diff": 0.04902
+      },
+      "weekend_to_weekday_ratio": {
+        "mismatches": 0,
+        "max_abs_diff": 0.000443
+      },
+      "weekday_avg_duration_s": {
+        "mismatches": 0,
+        "max_abs_diff": 0.048525
+      },
+      "weekend_avg_duration_s": {
+        "mismatches": 0,
+        "max_abs_diff": 0.047961
+      }
+    },
+    "approx_quantile_columns": {},
+    "ok": true
+  },
+  "05_zone_period_duration": {
+    "rows_sql": 75,
+    "rows_expected": 75,
+    "unmatched_keys": 0,
+    "exact_columns": {
+      "trips": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "avg_duration_s": {
+        "mismatches": 0,
+        "max_abs_diff": 0.048232
+      },
+      "seconds_per_km": {
+        "mismatches": 0,
+        "max_abs_diff": 0.048406
+      }
+    },
+    "approx_quantile_columns": {
+      "median_duration_s": {
+        "max_rel_error": 3.1643,
+        "median_rel_error": 0.5129
+      }
+    },
+    "ok": true
+  },
+  "06_peak_hour_duration": {
+    "rows_sql": 4,
+    "rows_expected": 4,
+    "unmatched_keys": 0,
+    "exact_columns": {
+      "trips": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "avg_duration_s": {
+        "mismatches": 0,
+        "max_abs_diff": 0.035357
+      },
+      "avg_distance_km": {
+        "mismatches": 0,
+        "max_abs_diff": 0.003812
+      },
+      "avg_speed_kmph": {
+        "mismatches": 0,
+        "max_abs_diff": 0.004007
+      },
+      "seconds_per_km": {
+        "mismatches": 0,
+        "max_abs_diff": 0.03993
+      }
+    },
+    "approx_quantile_columns": {
+      "p50_duration_s": {
+        "max_rel_error": 0.202,
+        "median_rel_error": 0.0921
+      },
+      "p90_duration_s": {
+        "max_rel_error": 0.8293,
+        "median_rel_error": 0.7936
+      }
+    },
+    "ok": true
+  },
+  "07_zone_congestion": {
+    "rows_sql": 20,
+    "rows_expected": 20,
+    "unmatched_keys": 0,
+    "exact_columns": {
+      "zone_trips": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "hours_covered": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "high_congestion_speed_threshold_kmph": {
+        "mismatches": 0,
+        "max_abs_diff": 0.00499
+      },
+      "avg_speed_kmph": {
+        "mismatches": 0,
+        "max_abs_diff": 0.004678
+      },
+      "high_label_share": {
+        "mismatches": 0,
+        "max_abs_diff": 0.000468
+      }
+    },
+    "approx_quantile_columns": {},
+    "ok": true
+  },
+  "08_weather_impact": {
+    "rows_sql": 2,
+    "rows_expected": 2,
+    "unmatched_keys": 0,
+    "exact_columns": {
+      "days": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "avg_trips_per_day": {
+        "mismatches": 0,
+        "max_abs_diff": 0.046774
+      },
+      "avg_speed_kmph": {
+        "mismatches": 0,
+        "max_abs_diff": 0.004878
+      },
+      "avg_duration_s": {
+        "mismatches": 0,
+        "max_abs_diff": 0.022256
+      },
+      "avg_precip_in": {
+        "mismatches": 0,
+        "max_abs_diff": 0.00031
+      }
+    },
+    "approx_quantile_columns": {},
+    "ok": true
+  },
+  "09_monthly_vendor_mix": {
+    "rows_sql": 6,
+    "rows_expected": 6,
+    "unmatched_keys": 0,
+    "exact_columns": {
+      "trips": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "vendor2_pct": {
+        "mismatches": 0,
+        "max_abs_diff": 0.004661
+      },
+      "avg_passengers": {
+        "mismatches": 0,
+        "max_abs_diff": 0.000415
+      },
+      "solo_trip_pct": {
+        "mismatches": 0,
+        "max_abs_diff": 0.004438
+      },
+      "avg_distance_km": {
+        "mismatches": 0,
+        "max_abs_diff": 0.000308
+      }
+    },
+    "approx_quantile_columns": {},
+    "ok": true
+  },
+  "10_data_quality": {
+    "rows_sql": 1,
+    "rows_expected": 1,
+    "unmatched_keys": 0,
+    "exact_columns": {
+      "rows_total": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "distinct_ids": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "bad_duration": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "bad_passengers": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "bad_speed": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "bad_partition_key": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      },
+      "missing_weather": {
+        "mismatches": 0,
+        "max_abs_diff": 0.0
+      }
+    },
+    "approx_quantile_columns": {},
+    "ok": true
+  }
+}

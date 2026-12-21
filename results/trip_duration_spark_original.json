@@ -1,0 +1,210 @@
+{
+  "source": "spark",
+  "search": "original",
+  "leakage_safe": false,
+  "sample": null,
+  "rows": 1445000,
+  "train_rows": 1156000,
+  "test_rows": 289000,
+  "n_numeric": 24,
+  "n_categorical": 2,
+  "feature_table_load_s": 1.76,
+  "python": "3.12.3",
+  "xgboost": "2.1.4",
+  "xgb_device": "cpu",
+  "cv_results": [
+    {
+      "params": {
+        "model__subsample": 1.0,
+        "model__reg_lambda": 5,
+        "model__n_estimators": 700,
+        "model__min_child_weight": 3,
+        "model__max_depth": 8,
+        "model__learning_rate": 0.03,
+        "model__colsample_bytree": 0.9
+      },
+      "mean_test_rmse": 271.31031290690106
+    },
+    {
+      "params": {
+        "model__subsample": 0.9,
+        "model__reg_lambda": 10,
+        "model__n_estimators": 700,
+        "model__min_child_weight": 5,
+        "model__max_depth": 6,
+        "model__learning_rate": 0.08,
+        "model__colsample_bytree": 0.9
+      },
+      "mean_test_rmse": 271.75853474934894
+    },
+    {
+      "params": {
+        "model__subsample": 1.0,
+        "model__reg_lambda": 5,
+        "model__n_estimators": 700,
+        "model__min_child_weight": 5,
+        "model__max_depth": 8,
+        "model__learning_rate": 0.05,
+        "model__colsample_bytree": 0.9
+      },
+      "mean_test_rmse": 267.5581359863281
+    },
+    {
+      "params": {
+        "model__subsample": 0.8,
+        "model__reg_lambda": 10,
+        "model__n_estimators": 500,
+        "model__min_child_weight": 3,
+        "model__max_depth": 8,
+        "model__learning_rate": 0.05,
+        "model__colsample_bytree": 0.9
+      },
+      "mean_test_rmse": 269.0065002441406
+    },
+    {
+      "params": {
+        "model__subsample": 0.8,
+        "model__reg_lambda": 1,
+        "model__n_estimators": 700,
+        "model__min_child_weight": 1,
+        "model__max_depth": 10,
+        "model__learning_rate": 0.03,
+        "model__colsample_bytree": 1.0
+      },
+      "mean_test_rmse": 263.12371826171875
+    }
+  ],
+  "results": [
+    {
+      "model": "Linear Regression (Baseline)",
+      "MAE": 268.593882526624,
+      "RMSE": 393.2390260904365,
+      "R2": 0.6368615587817863
+    },
+    {
+      "model": "XGBoost (Tuned, RandomizedSearchCV)",
+      "MAE": 166.81642150878906,
+      "RMSE": 262.013850421118,
+      "R2": 0.8387842178344727
+    }
+  ],
+  "best_params": {
+    "model__subsample": 0.8,
+    "model__reg_lambda": 1,
+    "model__n_estimators": 700,
+    "model__min_child_weight": 1,
+    "model__max_depth": 10,
+    "model__learning_rate": 0.03,
+    "model__colsample_bytree": 1.0
+  },
+  "segments": [
+    {
+      "model": "Rainy Trips",
+      "MAE": 164.76272583007812,
+      "RMSE": 258.3488738605222,
+      "R2": 0.837993860244751,
+      "n_samples": 91884
+    },
+    {
+      "model": "Non-Rainy Trips",
+      "MAE": 167.77377319335938,
+      "RMSE": 263.7048095171948,
+      "R2": 0.8391014337539673,
+      "n_samples": 197116
+    },
+    {
+      "model": "Peak Hour Trips",
+      "MAE": 166.36915588378906,
+      "RMSE": 255.48658385764602,
+      "R2": 0.8432363271713257,
+      "n_samples": 117824
+    },
+    {
+      "model": "Off-Peak Trips",
+      "MAE": 167.12429809570312,
+      "RMSE": 266.4137407304661,
+      "R2": 0.8358151316642761,
+      "n_samples": 171176
+    },
+    {
+      "model": "Long Trips (>=90th percentile)",
+      "MAE": 430.9980773925781,
+      "RMSE": 608.4875460927693,
+      "R2": 0.29684972763061523,
+      "n_samples": 28931
+    },
+    {
+      "model": "Short/Medium Trips (<90th percentile)",
+      "MAE": 137.4279327392578,
+      "RMSE": 187.34869937165297,
+      "R2": 0.7485589981079102,
+      "n_samples": 260069
+    }
+  ],
+  "top_features": [
+    {
+      "feature": "distance_km",
+      "importance": 0.3178439140319824
+    },
+    {
+      "feature": "pickup_hour",
+      "importance": 0.024082399904727936
+    },
+    {
+      "feature": "pickup_day",
+      "importance": 0.01605391502380371
+    },
+    {
+      "feature": "direction",
+      "importance": 0.01031007431447506
+    },
+    {
+      "feature": "pickup_zone_40.77_-73.95",
+      "importance": 0.009835832752287388
+    },
+    {
+      "feature": "snow depth",
+      "importance": 0.009000199846923351
+    },
+    {
+      "feature": "pickup_month",
+      "importance": 0.008355466648936272
+    },
+    {
+      "feature": "dropoff_latitude",
+      "importance": 0.007671336643397808
+    },
+    {
+      "feature": "pickup_zone_40.73_-73.86",
+      "importance": 0.007655936758965254
+    },
+    {
+      "feature": "pickup_zone_40.76_-73.96",
+      "importance": 0.007503163069486618
+    },
+    {
+      "feature": "pickup_zone_40.78_-73.96",
+      "importance": 0.0072238994762301445
+    },
+    {
+      "feature": "pickup_zone_40.76_-73.98",
+      "importance": 0.0066562495194375515
+    },
+    {
+      "feature": "pickup_zone_40.67_-73.98",
+      "importance": 0.005674044135957956
+    },
+    {
+      "feature": "pickup_zone_40.75_-73.97",
+      "importance": 0.005641198251396418
+    },
+    {
+      "feature": "pickup_zone_40.77_-73.89",
+      "importance": 0.005399956833571196
+    }
+  ],
+  "timings": {
+    "linear_fit_s": 90.75,
+    "xgb_fit_s": 535.69
+  }
+}

@@ -1,0 +1,19 @@
+# Non-secret settings. Environment variables (see .env.example) override these.
+# Relative paths are resolved against the repository root.
+trips_csv: data/raw/train.csv
+weather_csv: data/raw/weather_data_nyc_centralpark_2016.csv
+processed_dir: data/processed
+results_dir: results
+# content: drop rows that are identical apart from `id` (7 such pairs exist in the raw file)
+# id:      only drop repeated ids (the original notebook's check; none exist)
+dedupe_mode: content
+
+spark:
+  master: local[*]
+  driver_memory: 8g
+  shuffle_partitions: 16
+
+bigquery:
+  dataset: nyc_taxi
+  location: US
+  trips_table: trips

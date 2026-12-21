@@ -1,0 +1,8 @@
+2026-12-20 19:21:40,630 INFO nyctaxi.pandas_pipeline.pipeline: pandas clean_and_engineer: 1445005 rows
+2026-12-20 19:21:42,441 INFO __main__: rows=1445005 train=1156004 test=289001
+2026-12-20 19:23:03,130 INFO __main__: {'model': 'Linear Regression (Baseline)', 'MAE': 268.28119612093036, 'RMSE': 392.8339545163533, 'R2': 0.6381003165802335}
+2026-12-20 19:24:08,369 INFO __main__: {'model': 'XGBoost (fixed params)', 'MAE': 166.96481323242188, 'RMSE': 261.5878198617053, 'R2': 0.8395258188247681}
+                       model        MAE       RMSE       R2
+Linear Regression (Baseline) 268.281196 392.833955 0.638100
+      XGBoost (fixed params) 166.964813 261.587820 0.839526
+-> results/trip_duration_pandas_fixedbest_leaksafe.json

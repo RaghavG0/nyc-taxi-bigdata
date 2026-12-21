@@ -1,0 +1,72 @@
+{
+  "trips": {
+    "table": "local-test.nyc_taxi.trips",
+    "jobs": 76,
+    "rows_in_table": 1445000,
+    "bytes_in_table": null,
+    "partitioning": "TimePartitioning(field='pickup_date',type_='DAY')",
+    "clustering": [
+      "pickup_zone",
+      "pickup_hour",
+      "day_type"
+    ],
+    "elapsed_s": 172.05,
+    "emulator": true,
+    "rows_in_parquet": 1445000
+  },
+  "zone_demand": {
+    "table": "local-test.nyc_taxi.zone_demand",
+    "jobs": 1,
+    "rows_in_table": 730,
+    "bytes_in_table": null,
+    "partitioning": null,
+    "clustering": null,
+    "elapsed_s": 0.15,
+    "emulator": true,
+    "rows_in_parquet": 730
+  },
+  "hourly_demand": {
+    "table": "local-test.nyc_taxi.hourly_demand",
+    "jobs": 1,
+    "rows_in_table": 4358,
+    "bytes_in_table": null,
+    "partitioning": null,
+    "clustering": null,
+    "elapsed_s": 0.25,
+    "emulator": true,
+    "rows_in_parquet": 4358
+  },
+  "hour_of_week_demand": {
+    "table": "local-test.nyc_taxi.hour_of_week_demand",
+    "jobs": 1,
+    "rows_in_table": 168,
+    "bytes_in_table": null,
+    "partitioning": null,
+    "clustering": null,
+    "elapsed_s": 0.14,
+    "emulator": true,
+    "rows_in_parquet": 168
+  },
+  "zone_hour_demand": {
+    "table": "local-test.nyc_taxi.zone_hour_demand",
+    "jobs": 1,
+    "rows_in_table": 6545,
+    "bytes_in_table": null,
+    "partitioning": null,
+    "clustering": null,
+    "elapsed_s": 0.3,
+    "emulator": true,
+    "rows_in_parquet": 6545
+  },
+  "daily_weather_demand": {
+    "table": "local-test.nyc_taxi.daily_weather_demand",
+    "jobs": 1,
+    "rows_in_table": 182,
+    "bytes_in_table": null,
+    "partitioning": null,
+    "clustering": null,
+    "elapsed_s": 0.16,
+    "emulator": true,
+    "rows_in_parquet": 182
+  }
+}

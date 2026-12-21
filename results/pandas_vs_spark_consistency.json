@@ -1,0 +1,224 @@
+{
+  "pandas_rows": 1445005,
+  "spark_rows": 1445000,
+  "matched_rows": 1445000,
+  "only_in_pandas": 5,
+  "only_in_spark": 0,
+  "columns": {
+    "vendor_id": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "pickup_datetime": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "dropoff_datetime": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "passenger_count": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "pickup_longitude": {
+      "type": "float",
+      "mismatches": 0,
+      "max_abs_diff": 1.4210854715202004e-14
+    },
+    "pickup_latitude": {
+      "type": "float",
+      "mismatches": 0,
+      "max_abs_diff": 7.105427357601002e-15
+    },
+    "dropoff_longitude": {
+      "type": "float",
+      "mismatches": 0,
+      "max_abs_diff": 1.4210854715202004e-14
+    },
+    "dropoff_latitude": {
+      "type": "float",
+      "mismatches": 0,
+      "max_abs_diff": 7.105427357601002e-15
+    },
+    "trip_duration": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "pickup_hour": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "pickup_day": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "pickup_month": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "day_type": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "distance_km": {
+      "type": "float",
+      "mismatches": 0,
+      "max_abs_diff": 4.625633209798252e-12
+    },
+    "speed_kmph": {
+      "type": "float",
+      "mismatches": 3,
+      "max_abs_diff": 6.380467709732329e-09
+    },
+    "is_peak_hour": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "pickup_zone": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "pickup_hour_count": {
+      "type": "exact",
+      "mismatches": 298183,
+      "examples": [
+        {
+          "id": "id0809232",
+          "pandas": "71177",
+          "spark": "71176"
+        },
+        {
+          "id": "id1410897",
+          "pandas": "73559",
+          "spark": "73558"
+        },
+        {
+          "id": "id0023813",
+          "pandas": "73559",
+          "spark": "73558"
+        },
+        {
+          "id": "id3970352",
+          "pandas": "71177",
+          "spark": "71176"
+        },
+        {
+          "id": "id3323083",
+          "pandas": "73559",
+          "spark": "73558"
+        }
+      ]
+    },
+    "direction": {
+      "type": "float",
+      "mismatches": 1,
+      "max_abs_diff": 1.4901160860780749e-09
+    },
+    "pickup_date": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "max_temperature": {
+      "type": "float",
+      "mismatches": 0,
+      "max_abs_diff": 0.0
+    },
+    "min_temperature": {
+      "type": "float",
+      "mismatches": 0,
+      "max_abs_diff": 0.0
+    },
+    "temperature": {
+      "type": "float",
+      "mismatches": 0,
+      "max_abs_diff": 0.0
+    },
+    "precipitation": {
+      "type": "float",
+      "mismatches": 0,
+      "max_abs_diff": 0.0
+    },
+    "snow_fall": {
+      "type": "float",
+      "mismatches": 0,
+      "max_abs_diff": 0.0
+    },
+    "snow_depth": {
+      "type": "float",
+      "mismatches": 0,
+      "max_abs_diff": 0.0
+    },
+    "is_rain": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "heavy_rain": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "temp_category": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "temp_deviation": {
+      "type": "float",
+      "mismatches": 1445000,
+      "max_abs_diff": 2.077628255392483e-05
+    },
+    "weather_impact": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "source_row": {
+      "type": "exact",
+      "mismatches": 0
+    },
+    "speed_rank": {
+      "type": "float",
+      "mismatches": 3093,
+      "max_abs_diff": 0.06944444444444442
+    },
+    "congestion_level": {
+      "type": "exact",
+      "mismatches": 6,
+      "examples": [
+        {
+          "id": "id0866333",
+          "pandas": "Medium",
+          "spark": "Low"
+        },
+        {
+          "id": "id2291285",
+          "pandas": "Low",
+          "spark": "Medium"
+        },
+        {
+          "id": "id3812299",
+          "pandas": "High",
+          "spark": "Medium"
+        },
+        {
+          "id": "id2588129",
+          "pandas": "Medium",
+          "spark": "High"
+        },
+        {
+          "id": "id0191864",
+          "pandas": "Low",
+          "spark": "Medium"
+        }
+      ]
+    }
+  },
+  "columns_compared": 34,
+  "columns_with_mismatches": [
+    "congestion_level",
+    "direction",
+    "pickup_hour_count",
+    "speed_kmph",
+    "speed_rank",
+    "temp_deviation"
+  ],
+  "spark_trips": "/home/user/nyc-taxi-bigdata/data/processed/trips"
+}
