@@ -58,6 +58,10 @@ TRIPS_FIELDS = [
 
 TRIPS_PARTITION_FIELD = "pickup_date"
 TRIPS_CLUSTERING = ["pickup_zone", "pickup_hour", "day_type"]
+# Layout without partitions (BigQuery sandbox): the date becomes the first clustering
+# column so date filters can still skip storage blocks.
+TRIPS_CLUSTERING_UNPARTITIONED = ["pickup_date", "pickup_zone", "pickup_hour", "day_type"]
+TABLE_LAYOUTS = ("auto", "partitioned", "clustered")
 
 
 def trips_schema():

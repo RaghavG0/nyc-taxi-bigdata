@@ -89,7 +89,27 @@ Run it on an otherwise idle machine; the script does not control for other load.
    * `roles/bigquery.dataEditor` on the dataset (or on the project, so the
      loader can create the `nyc_taxi` dataset),
    * only for the GCS path: `roles/storage.objectViewer` on the bucket.
-5. Load and query:
+5. **BigQuery sandbox (no billing account):** the sandbox gives every dataset a
+   60-day default partition expiration that cannot be removed. BigQuery expires a
+   partition by its partition date, so every 2016 partition would be dropped as
+   soon as it is loaded. With the default `BQ_TABLE_LAYOUT=auto` the loader
+   detects this before uploading and creates `trips` **without partitions,
+   clustered by `pickup_date, pickup_zone, pickup_hour, day_type`**, so date
+   filters can still skip storage blocks. All ten queries are unchanged;
+   `--demo-storage` then measures date-filter and zone-filter bytes against an
+   unclustered copy instead of partition pruning. Tables in the sandbox expire
+   60 days after creation. To get the date-partitioned layout, link a billing
+   account (this data stays inside the free tier), clear the dataset defaults
+   and load again:
+
+   ```bash
+   bq update --default_partition_expiration 0 --default_table_expiration 0 YOUR_PROJECT:nyc_taxi
+   ```
+
+   `BQ_TABLE_LAYOUT=partitioned` forces date partitions (and fails early in the
+   sandbox); `BQ_TABLE_LAYOUT=clustered` forces the unpartitioned layout.
+
+6. Load and query:
 
 ```bash
 make bq-load       # creates nyc_taxi.trips (partitioned + clustered) and 5 aggregate tables

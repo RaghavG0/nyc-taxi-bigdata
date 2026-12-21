@@ -45,6 +45,9 @@ class BigQuerySettings:
     location: str = "US"
     trips_table: str = "trips"
     gcs_staging_uri: str | None = None  # e.g. gs://my-bucket/nyc_taxi/trips
+    # trips table layout: "auto" (partitioned unless the dataset would expire the 2016
+    # partitions, as in the BigQuery sandbox), "partitioned" or "clustered" (no partitions)
+    table_layout: str = "auto"
 
 
 @dataclass
@@ -72,6 +75,7 @@ _ENV_MAP = {
     "BQ_LOCATION": ("bigquery", "location"),
     "BQ_TRIPS_TABLE": ("bigquery", "trips_table"),
     "GCS_STAGING_URI": ("bigquery", "gcs_staging_uri"),
+    "BQ_TABLE_LAYOUT": ("bigquery", "table_layout"),
 }
 
 

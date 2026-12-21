@@ -27,11 +27,27 @@ import logging
 import time
 from pathlib import Path
 
-from nyctaxi.bigquery.client import BigQueryUnavailable, BQContext, ensure_dataset, get_context
-from nyctaxi.bigquery.schema import TRIPS_CLUSTERING, TRIPS_PARTITION_FIELD, trips_schema
+from nyctaxi.bigquery.client import (
+    BigQueryUnavailable,
+    BQContext,
+    PartitionExpirationError,
+    blocking_partition_expiration_days,
+    check_partition_expiration,
+    ensure_dataset,
+    get_context,
+)
+from nyctaxi.bigquery.schema import (
+    TABLE_LAYOUTS,
+    TRIPS_CLUSTERING,
+    TRIPS_CLUSTERING_UNPARTITIONED,
+    TRIPS_PARTITION_FIELD,
+    trips_schema,
+)
 from nyctaxi.config import load_settings, setup_logging
 
 log = logging.getLogger(__name__)
+
+OLDEST_PARTITION = "2016-01-01"  # first pickup date in the dataset
 
 AGGREGATE_TABLES = ["zone_demand", "hourly_demand", "hour_of_week_demand", "zone_hour_demand", "daily_weather_demand"]
 
@@ -49,15 +65,41 @@ def parquet_row_count(files: list[str]) -> int:
     return sum(pq.ParquetFile(f).metadata.num_rows for f in files)
 
 
-def create_trips_table(ctx: BQContext, table: str, replace: bool = False):
+def resolve_layout(ctx: BQContext, requested: str) -> str:
+    """Pick the trips table layout: "partitioned" or "clustered" (no partitions)."""
+    if requested not in TABLE_LAYOUTS:
+        raise ValueError(f"BQ_TABLE_LAYOUT must be one of {TABLE_LAYOUTS}, got {requested!r}")
+    if requested == "partitioned":
+        check_partition_expiration(ctx, OLDEST_PARTITION)
+        return "partitioned"
+    if requested == "clustered":
+        return "clustered"
+    exp_days = blocking_partition_expiration_days(ctx, OLDEST_PARTITION)
+    if exp_days is None:
+        return "partitioned"
+    log.warning(
+        "dataset %s.%s expires partitions after %d days (BigQuery sandbox default), which would drop "
+        "every 2016 partition; using the unpartitioned layout clustered by %s instead. "
+        "Link billing and clear the dataset defaults to get date partitions (docs/reproduction.md 6a).",
+        ctx.project, ctx.dataset, exp_days, ", ".join(TRIPS_CLUSTERING_UNPARTITIONED),
+    )
+    return "clustered"
+
+
+def create_trips_table(ctx: BQContext, table: str, replace: bool = False, layout: str = "partitioned"):
     from google.cloud import bigquery
 
     table_id = ctx.table_id(table)
     if replace:
         ctx.client.delete_table(table_id, not_found_ok=True)
     t = bigquery.Table(table_id, schema=trips_schema())
-    t.time_partitioning = bigquery.TimePartitioning(type_=bigquery.TimePartitioningType.DAY, field=TRIPS_PARTITION_FIELD)
-    t.clustering_fields = TRIPS_CLUSTERING
+    if layout == "partitioned":
+        t.time_partitioning = bigquery.TimePartitioning(
+            type_=bigquery.TimePartitioningType.DAY, field=TRIPS_PARTITION_FIELD
+        )
+        t.clustering_fields = TRIPS_CLUSTERING
+    else:
+        t.clustering_fields = TRIPS_CLUSTERING_UNPARTITIONED
     t.description = "Cleaned NYC yellow taxi trips (2016-01..06) produced by the PySpark pipeline"
     t = ctx.client.create_table(t, exists_ok=True)
     log.info("table %s: partition=%s cluster=%s", table_id, t.time_partitioning, t.clustering_fields)
@@ -146,7 +188,13 @@ def load_table(
         expected = parquet_row_count(files)
         stats["rows_in_parquet"] = expected
         if t.num_rows != expected:
-            raise RuntimeError(f"{table_id}: loaded {t.num_rows} rows but Parquet has {expected}")
+            hint = ""
+            if t.time_partitioning is not None and t.time_partitioning.expiration_ms:
+                hint = (
+                    f" (the table expires partitions after {int(t.time_partitioning.expiration_ms) // 86_400_000}"
+                    " days, so old partitions were dropped; see docs/reproduction.md section 6a)"
+                )
+            raise RuntimeError(f"{table_id}: loaded {t.num_rows} rows but Parquet has {expected}{hint}")
     log.info("loaded %s", stats)
     return stats
 
@@ -155,7 +203,9 @@ def run(processed_dir: str, gcs_uri: str | None = None, include_aggregates: bool
     s = settings or load_settings()
     ctx = get_context(s.bigquery)
     ensure_dataset(ctx)
-    create_trips_table(ctx, s.bigquery.trips_table, replace=True)
+    layout = resolve_layout(ctx, s.bigquery.table_layout)
+    partitioned = layout == "partitioned"
+    create_trips_table(ctx, s.bigquery.trips_table, replace=True, layout=layout)
     trips_files = None if gcs_uri else parquet_files(str(Path(processed_dir) / "trips"))
     out = {
         "trips": load_table(
@@ -164,10 +214,11 @@ def run(processed_dir: str, gcs_uri: str | None = None, include_aggregates: bool
             files=trips_files,
             gcs_uri=gcs_uri,
             schema=trips_schema(),
-            partition_field=TRIPS_PARTITION_FIELD,
-            clustering=TRIPS_CLUSTERING,
+            partition_field=TRIPS_PARTITION_FIELD if partitioned else None,
+            clustering=TRIPS_CLUSTERING if partitioned else TRIPS_CLUSTERING_UNPARTITIONED,
         )
     }
+    out["trips"]["layout"] = layout
     if include_aggregates:
         for name in AGGREGATE_TABLES:
             files = parquet_files(str(Path(processed_dir) / "aggregates" / name))
@@ -217,6 +268,8 @@ def main(argv: list[str] | None = None) -> None:
         )
     except BigQueryUnavailable as exc:
         raise SystemExit(f"BigQuery stage skipped: {exc}")
+    except PartitionExpirationError as exc:
+        raise SystemExit(f"BigQuery load stopped before uploading: {exc}")
     out = Path(args.out or Path(s.results_dir) / "bigquery" / "load_stats.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(stats, indent=2, default=str))

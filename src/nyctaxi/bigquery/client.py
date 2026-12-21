@@ -16,6 +16,8 @@ partitions.
 
 from __future__ import annotations
 
+from datetime import date
+
 import logging
 import os
 from dataclasses import dataclass
@@ -96,3 +98,41 @@ def ensure_dataset(ctx: BQContext) -> None:
         ds.location = ctx.location
         ctx.client.create_dataset(ds)
         log.info("created dataset %s (%s)", ds_id, ctx.location)
+
+
+class PartitionExpirationError(RuntimeError):
+    """The dataset would expire the (historical) partitions as soon as they are loaded."""
+
+
+def blocking_partition_expiration_days(ctx: BQContext, oldest_date: str, today: date | None = None) -> int | None:
+    """Days of the dataset's default partition expiration if it would drop ``oldest_date``, else None.
+
+    BigQuery expires a column-partitioned table's partitions by their partition
+    date, so a partition older than the expiration is expired immediately. The
+    BigQuery sandbox (no billing account) forces a 60-day default, which removes
+    every 2016 trip right after loading.
+    """
+    if ctx.emulator:
+        return None
+    ds = ctx.client.get_dataset(f"{ctx.project}.{ctx.dataset}")
+    ms = ds.default_partition_expiration_ms
+    if not ms:
+        return None
+    age_days = ((today or date.today()) - date.fromisoformat(oldest_date)).days
+    exp_days = int(ms) // 86_400_000
+    return exp_days if age_days >= exp_days else None
+
+
+def check_partition_expiration(ctx: BQContext, oldest_date: str, today: date | None = None) -> None:
+    """Raise PartitionExpirationError if a date-partitioned load would lose its rows."""
+    exp_days = blocking_partition_expiration_days(ctx, oldest_date, today)
+    if exp_days is None:
+        return
+    raise PartitionExpirationError(
+        f"dataset {ctx.project}.{ctx.dataset} expires partitions after {exp_days} days, but the oldest "
+        f"partition ({oldest_date}) is older, so BigQuery would drop the loaded rows at once. "
+        "This is the BigQuery sandbox default. Either use the unpartitioned layout "
+        "(BQ_TABLE_LAYOUT=clustered or auto), or link a billing account and run:\n"
+        f"  bq update --default_partition_expiration 0 --default_table_expiration 0 {ctx.project}:{ctx.dataset}\n"
+        "and load again."
+    )
