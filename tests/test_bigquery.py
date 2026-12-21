@@ -119,3 +119,29 @@ def test_partition_expiration_check(ms, should_fail):
             check_partition_expiration(ctx, "2016-01-01", today=date(2026, 12, 21))
     else:
         check_partition_expiration(ctx, "2016-01-01", today=date(2026, 12, 21))
+
+
+@pytest.mark.parametrize(
+    "requested, ms, expected",
+    [
+        ("auto", None, "partitioned"),
+        ("auto", 60 * 86_400_000, "clustered"),
+        ("clustered", None, "clustered"),
+        ("partitioned", None, "partitioned"),
+        ("partitioned", 60 * 86_400_000, "error"),
+        ("bogus", None, "valueerror"),
+    ],
+)
+def test_resolve_layout(requested, ms, expected):
+    from nyctaxi.bigquery.client import BQContext, PartitionExpirationError
+    from nyctaxi.bigquery.loader import resolve_layout
+
+    ctx = BQContext(client=_FakeClient(ms), project="p", dataset="d", location="US", emulator=False)
+    if expected == "error":
+        with pytest.raises(PartitionExpirationError):
+            resolve_layout(ctx, requested)
+    elif expected == "valueerror":
+        with pytest.raises(ValueError):
+            resolve_layout(ctx, requested)
+    else:
+        assert resolve_layout(ctx, requested) == expected

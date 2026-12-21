@@ -99,29 +99,58 @@ def run_all(ctx: BQContext, trips_table: str, out_dir: Path, params: dict | None
 
 
 def storage_demo(ctx: BQContext, trips_table: str) -> dict:
-    """Measured partition-pruning and clustering effects (real BigQuery only)."""
+    """Measured partition-pruning and clustering effects (real BigQuery only).
+
+    With the partitioned layout, partition pruning is shown with dry-run byte
+    estimates (exact for partition filters). With the unpartitioned layout used in
+    the BigQuery sandbox, the date is the first clustering column; dry runs do not
+    reflect block pruning, so the date filters are executed and their processed
+    bytes compared with an unclustered copy.
+    """
     if ctx.emulator:
         return {"skipped": "emulator does not implement partition pruning, clustering or byte accounting"}
     trips = ctx.table_id(trips_table)
     unclustered = ctx.table_id(trips_table + "_unclustered")
+    table = ctx.client.get_table(trips)
+    partitioned = table.time_partitioning is not None
     agg = "SELECT COUNT(*) AS trips, AVG(trip_duration) AS avg_dur FROM `{t}`"
-    res = {"partition_pruning": {}, "clustering": {}}
-    full = dry_run_bytes(ctx, agg.format(t=trips))
-    month = dry_run_bytes(
-        ctx, agg.format(t=trips) + " WHERE pickup_date BETWEEN '2016-03-01' AND '2016-03-31'"
-    )
-    day = dry_run_bytes(ctx, agg.format(t=trips) + " WHERE pickup_date = '2016-03-14'")
-    res["partition_pruning"] = {
-        "full_table_dry_run_bytes": full,
-        "one_month_dry_run_bytes": month,
-        "one_day_dry_run_bytes": day,
-        "month_fraction": round(month / full, 4) if full else None,
-        "day_fraction": round(day / full, 4) if full else None,
+    month_f = " WHERE pickup_date BETWEEN '2016-03-01' AND '2016-03-31'"
+    day_f = " WHERE pickup_date = '2016-03-14'"
+    res = {
+        "layout": "partitioned" if partitioned else "clustered (no partitions)",
+        "clustering_fields": table.clustering_fields,
     }
-    # unclustered copy with identical partitioning (only clustering differs)
-    ctx.client.query(
-        f"CREATE OR REPLACE TABLE `{unclustered}` PARTITION BY pickup_date AS SELECT * FROM `{trips}`"
-    ).result()
+
+    # unclustered copy with the same partitioning (only clustering differs)
+    part_clause = f" PARTITION BY {table.time_partitioning.field}" if partitioned else ""
+    ctx.client.query(f"CREATE OR REPLACE TABLE `{unclustered}`{part_clause} AS SELECT * FROM `{trips}`").result()
+
+    def bytes_run(sql):
+        return run_query(ctx, sql)[1]["total_bytes_processed"]
+
+    if partitioned:
+        full = dry_run_bytes(ctx, agg.format(t=trips))
+        month = dry_run_bytes(ctx, agg.format(t=trips) + month_f)
+        day = dry_run_bytes(ctx, agg.format(t=trips) + day_f)
+        res["partition_pruning"] = {
+            "full_table_dry_run_bytes": full,
+            "one_month_dry_run_bytes": month,
+            "one_day_dry_run_bytes": day,
+            "month_fraction": round(month / full, 4) if full else None,
+            "day_fraction": round(day / full, 4) if full else None,
+        }
+    else:
+        rows = {}
+        for label, where in (("full_table", ""), ("one_month", month_f), ("one_day", day_f)):
+            rows[label] = {
+                "clustered_bytes_processed": bytes_run(agg.format(t=trips) + where),
+                "unclustered_bytes_processed": bytes_run(agg.format(t=unclustered) + where),
+            }
+        res["date_filter_block_pruning"] = {
+            **rows,
+            "note": "no partitions; pruning comes from clustering on pickup_date (executed queries, not dry runs)",
+        }
+
     zone_q = (
         "SELECT pickup_hour, COUNT(*) AS trips, AVG(trip_duration) AS avg_dur FROM `{t}` "
         "WHERE pickup_zone = '40.75_-73.99' GROUP BY pickup_hour"
@@ -165,7 +194,11 @@ def main(argv: list[str] | None = None) -> None:
     stats = run_all(ctx, s.bigquery.trips_table, out_dir, params)
     summary = {"emulator": ctx.emulator, "project": ctx.project, "dataset": ctx.dataset, "queries": stats}
     if args.demo_storage:
-        summary["storage_demo"] = storage_demo(ctx, s.bigquery.trips_table)
+        try:
+            summary["storage_demo"] = storage_demo(ctx, s.bigquery.trips_table)
+        except Exception as exc:  # the ten queries already ran; keep their results
+            log.error("storage demo failed: %s", exc)
+            summary["storage_demo"] = {"status": "error", "error": str(exc)[:500]}
     (out_dir / "query_stats.json").write_text(json.dumps(summary, indent=2, default=str))
     ok = sum(1 for q in stats if q["status"] == "ok")
     print(f"{ok}/{len(stats)} queries succeeded -> {out_dir}")
