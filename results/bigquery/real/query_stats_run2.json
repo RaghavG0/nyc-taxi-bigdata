@@ -1,0 +1,141 @@
+{
+  "emulator": false,
+  "project": "nyctrips-518405",
+  "dataset": "nyc_taxi",
+  "queries": [
+    {
+      "job_id": "85ff4bc3-9e56-4746-bf24-a95a41fff9e9",
+      "total_bytes_processed": 23120000,
+      "total_bytes_billed": 24117248,
+      "slot_millis": 102,
+      "cache_hit": false,
+      "server_elapsed_s": 0.244,
+      "client_elapsed_s": 2.077,
+      "rows_returned": 182,
+      "query": "01_daily_trip_volume",
+      "dry_run_bytes": 23120000,
+      "status": "ok"
+    },
+    {
+      "job_id": "85d4d5b8-d4b6-43e6-819d-39fd899becf3",
+      "total_bytes_processed": 46240000,
+      "total_bytes_billed": 47185920,
+      "slot_millis": 330,
+      "cache_hit": false,
+      "server_elapsed_s": 0.2,
+      "client_elapsed_s": 1.598,
+      "rows_returned": 24,
+      "query": "02_hourly_trip_volume",
+      "dry_run_bytes": 46240000,
+      "status": "ok"
+    },
+    {
+      "job_id": "4bd706e2-575b-4b00-81bd-8ade399adbd5",
+      "total_bytes_processed": 77827503,
+      "total_bytes_billed": 78643200,
+      "slot_millis": 299,
+      "cache_hit": false,
+      "server_elapsed_s": 0.336,
+      "client_elapsed_s": 1.58,
+      "rows_returned": 20,
+      "query": "03_top_pickup_zones",
+      "dry_run_bytes": 77827503,
+      "status": "ok"
+    },
+    {
+      "job_id": "fa22b478-3ebc-4d97-8465-4750ffc3d65c",
+      "total_bytes_processed": 47685000,
+      "total_bytes_billed": 48234496,
+      "slot_millis": 305,
+      "cache_hit": false,
+      "server_elapsed_s": 0.211,
+      "client_elapsed_s": 1.58,
+      "rows_returned": 24,
+      "query": "04_weekday_vs_weekend",
+      "dry_run_bytes": 47685000,
+      "status": "ok"
+    },
+    {
+      "job_id": "7fe35a4e-84a8-4f42-a190-2ed5b397dc2a",
+      "total_bytes_processed": 66267503,
+      "total_bytes_billed": 67108864,
+      "slot_millis": 747,
+      "cache_hit": false,
+      "server_elapsed_s": 0.25,
+      "client_elapsed_s": 1.549,
+      "rows_returned": 75,
+      "query": "05_zone_period_duration",
+      "dry_run_bytes": 66267503,
+      "status": "ok"
+    },
+    {
+      "job_id": "83bdcaf1-9e9e-46f7-a709-cf4dcb40473e",
+      "total_bytes_processed": 70805000,
+      "total_bytes_billed": 71303168,
+      "slot_millis": 1086,
+      "cache_hit": false,
+      "server_elapsed_s": 0.965,
+      "client_elapsed_s": 2.34,
+      "rows_returned": 4,
+      "query": "06_peak_hour_duration",
+      "dry_run_bytes": 70805000,
+      "status": "ok"
+    },
+    {
+      "job_id": "60f01df2-c802-499a-b8bb-c65e94292f4c",
+      "total_bytes_processed": 63835485,
+      "total_bytes_billed": 63963136,
+      "slot_millis": 243,
+      "cache_hit": false,
+      "server_elapsed_s": 0.188,
+      "client_elapsed_s": 2.822,
+      "rows_returned": 20,
+      "query": "07_zone_congestion",
+      "dry_run_bytes": 63835485,
+      "status": "ok"
+    },
+    {
+      "job_id": "f80b411b-b128-43d8-ab9c-12a4b25be70c",
+      "total_bytes_processed": 57800000,
+      "total_bytes_billed": 58720256,
+      "slot_millis": 198,
+      "cache_hit": false,
+      "server_elapsed_s": 0.165,
+      "client_elapsed_s": 1.579,
+      "rows_returned": 2,
+      "query": "08_weather_impact",
+      "dry_run_bytes": 57800000,
+      "status": "ok"
+    },
+    {
+      "job_id": "fb505deb-a30a-4e90-b236-f60065b90fcb",
+      "total_bytes_processed": 46240000,
+      "total_bytes_billed": 47185920,
+      "slot_millis": 257,
+      "cache_hit": false,
+      "server_elapsed_s": 0.193,
+      "client_elapsed_s": 1.777,
+      "rows_returned": 6,
+      "query": "09_monthly_vendor_mix",
+      "dry_run_bytes": 46240000,
+      "status": "ok"
+    },
+    {
+      "job_id": "c533628a-6cd6-4bb3-b3f9-f8c8c125a240",
+      "total_bytes_processed": 85255000,
+      "total_bytes_billed": 85983232,
+      "slot_millis": 3468,
+      "cache_hit": false,
+      "server_elapsed_s": 1.281,
+      "client_elapsed_s": 2.898,
+      "rows_returned": 1,
+      "query": "10_data_quality",
+      "dry_run_bytes": 85255000,
+      "status": "ok"
+    }
+  ],
+  "storage_demo": {
+    "status": "error",
+    "error": "400 Cannot replace a table with a different partitioning spec. Instead, DROP the table, and then recreate it. New partitioning spec is none and existing spec is interval(type:day,field:pickup_date); reason: invalid, message: Cannot replace a table with a different partitioning spec. Instead, DROP the table, and then recreate it. New partitioning spec is none and existing spec is interval(type:day,field:pickup_date)\n\nLocation: US\nJob ID: aaa6ca5c-23ea-4cc2-8117-1597b0dd0090\n"
+  }
+}

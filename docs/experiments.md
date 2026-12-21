@@ -287,7 +287,7 @@ account). Outputs: `results/bigquery/real/`.
 * Load: `trips` 1,445,000 rows (= Parquet) in 8 Parquet load jobs, 183.4 s
   (upload-bound), logical size 416,415,485 bytes; 5 aggregates loaded with
   matching row counts (5.0 to 7.0 s each).
-* Queries: 10/10 succeeded; server time 0.20 to 0.82 s; 23.1 to 85.3 MB
+* Queries: 10/10 succeeded in two runs (`query_stats.json`, `query_stats_run2.json`); server time 0.17 to 1.28 s (run-to-run variation up to 0.76 s, Q06); identical bytes in both runs; 23.1 to 85.3 MB
   processed per query (5.6 to 20.5 % of the table), 585.1 MB in total; dry-run
   bytes equal processed bytes for every query (all cover the full date range).
   Bytes = rows x referenced column widths (Q01: 1,445,000 x 16 B = 23,120,000).
@@ -298,8 +298,8 @@ account). Outputs: `results/bigquery/real/`.
   of two tied rows; Q05/Q06 differ only in the approximate-quantile columns.
 * Storage experiment (`--demo-storage`) failed: `CREATE OR REPLACE` could not
   replace a `trips_unclustered` table left partitioned by the first attempt.
-  Fixed (the table is dropped first); not yet re-run, so no clustering or
-  pruning saving is reported.
+  Fixed (the table is dropped first); the second run used the code from before
+  the fix and failed the same way, so no clustering or pruning saving is reported.
 * The owner's Spark run on the Mac produced identical row counts at every
   cleaning step (242 s on that machine).
 
