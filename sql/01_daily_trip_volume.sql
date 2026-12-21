@@ -1,4 +1,4 @@
--- Q1a. Daily trip volume with a 7-day moving average (partition-bounded).
+-- Q01. Daily trip volume with a 7-day moving average (partition-bounded).
 -- Parameters: ${TRIPS}, ${START_DATE}, ${END_DATE}
 SELECT
   pickup_date,

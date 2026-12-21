@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: setup data spark compare ml ml-fast benchmark bq-load bq-queries bq-sql test all
+.PHONY: setup data spark compare ml ml-fast benchmark bq-load bq-queries bq-sql report test all
 
 setup:            ## install dependencies + package (editable)
 	$(PY) -m pip install -r requirements.txt && $(PY) -m pip install -e .
@@ -37,6 +37,10 @@ bq-queries:       ## run sql/*.sql + partition/clustering measurements
 
 bq-sql:           ## print rendered SQL (no connection needed)
 	$(PY) -m nyctaxi.bigquery.queries --print-sql
+
+report:           ## charts from results/ + extended report (HTML, DOCX, PDF; needs pandoc)
+	$(PY) scripts/plot_bigquery_results.py
+	$(PY) scripts/build_report.py
 
 test:
 	$(PY) -m pytest -q

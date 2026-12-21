@@ -110,7 +110,11 @@ because the zone is the most common filter/group key (730 values) and hour /
 day type are the next grouping keys. At 1.4 M rows the table is small (its
 estimated logical size is in `docs/experiments.md`), so clustering gains are
 expected to be modest; `nyctaxi.bigquery.queries --demo-storage` measures them
-rather than assuming them.
+rather than assuming them. In the BigQuery sandbox (no billing) date partitions
+are impossible for 2016 data (the forced 60-day partition expiration deletes
+them on load), so `BQ_TABLE_LAYOUT=auto` falls back to an unpartitioned table
+clustered by `pickup_date, pickup_zone, pickup_hour, day_type`; the real run in
+`results/bigquery/real/` used that layout.
 
 **Why no Airflow / Kafka / Hive / Databricks.** The input is a static 200 MB
 file processed in batch. A scheduler, a message bus or a metastore would add

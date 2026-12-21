@@ -1,0 +1,74 @@
+{
+  "trips": {
+    "table": "nyctrips-518405.nyc_taxi.trips",
+    "jobs": 8,
+    "rows_in_table": 1445000,
+    "bytes_in_table": 416415485,
+    "partitioning": null,
+    "clustering": [
+      "pickup_date",
+      "pickup_zone",
+      "pickup_hour",
+      "day_type"
+    ],
+    "elapsed_s": 183.44,
+    "emulator": false,
+    "rows_in_parquet": 1445000,
+    "layout": "clustered"
+  },
+  "zone_demand": {
+    "table": "nyctrips-518405.nyc_taxi.zone_demand",
+    "jobs": 1,
+    "rows_in_table": 730,
+    "bytes_in_table": 62636,
+    "partitioning": null,
+    "clustering": null,
+    "elapsed_s": 4.99,
+    "emulator": false,
+    "rows_in_parquet": 730
+  },
+  "hourly_demand": {
+    "table": "nyctrips-518405.nyc_taxi.hourly_demand",
+    "jobs": 1,
+    "rows_in_table": 4358,
+    "bytes_in_table": 244048,
+    "partitioning": null,
+    "clustering": null,
+    "elapsed_s": 6.96,
+    "emulator": false,
+    "rows_in_parquet": 4358
+  },
+  "hour_of_week_demand": {
+    "table": "nyctrips-518405.nyc_taxi.hour_of_week_demand",
+    "jobs": 1,
+    "rows_in_table": 168,
+    "bytes_in_table": 13608,
+    "partitioning": null,
+    "clustering": null,
+    "elapsed_s": 5.23,
+    "emulator": false,
+    "rows_in_parquet": 168
+  },
+  "zone_hour_demand": {
+    "table": "nyctrips-518405.nyc_taxi.zone_hour_demand",
+    "jobs": 1,
+    "rows_in_table": 6545,
+    "bytes_in_table": 456840,
+    "partitioning": null,
+    "clustering": null,
+    "elapsed_s": 5.26,
+    "emulator": false,
+    "rows_in_parquet": 6545
+  },
+  "daily_weather_demand": {
+    "table": "nyctrips-518405.nyc_taxi.daily_weather_demand",
+    "jobs": 1,
+    "rows_in_table": 182,
+    "bytes_in_table": 14560,
+    "partitioning": null,
+    "clustering": null,
+    "elapsed_s": 6.46,
+    "emulator": false,
+    "rows_in_parquet": 182
+  }
+}

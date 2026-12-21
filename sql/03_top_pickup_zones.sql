@@ -1,4 +1,4 @@
--- Q2. Top pickup zones by demand (zone = original round(lat,2)_round(lon,2) cell).
+-- Q03. Top pickup zones by demand (zone = original round(lat,2)_round(lon,2) cell).
 SELECT
   pickup_zone,
   COUNT(*)                                          AS trips,

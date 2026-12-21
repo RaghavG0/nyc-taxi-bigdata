@@ -1,4 +1,4 @@
--- Q4. Average and median trip duration by pickup zone and time period,
+-- Q05. Average and median trip duration by pickup zone and time period,
 -- for the 15 busiest zones. Periods use the original peak definition
 -- (7-10 and 17-20 are peak).
 WITH labelled AS (

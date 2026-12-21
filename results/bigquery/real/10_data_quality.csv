@@ -1,0 +1,2 @@
+rows_total,distinct_ids,bad_duration,bad_passengers,bad_speed,bad_partition_key,missing_weather,min_date,max_date
+1445000,1445000,0,0,0,0,0,2016-01-01,2016-06-30
