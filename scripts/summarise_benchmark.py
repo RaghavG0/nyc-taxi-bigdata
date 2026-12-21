@@ -27,6 +27,9 @@ def load(path: Path) -> tuple[dict, pd.DataFrame]:
                                       "total_s", "peak_mem_mb", "spark_startup_s", "wall_s_incl_startup")}
         for s in STAGES:
             base[f"{s}_s"] = (r.get("stage_s") or {}).get(s)
+        parts = r.get("spark_shuffle_partitions")
+        if r.get("engine") == "spark" and parts not in (None, 16):
+            base["engine"] = f"spark ({parts} shuffle partitions)"
         rows.append(base)
     return payload["environment"], pd.DataFrame(rows)
 
@@ -73,7 +76,7 @@ def to_markdown(env: dict, med: pd.DataFrame, failed: pd.DataFrame) -> str:
     return "\n".join(lines) + "\n"
 
 
-def plot(med: pd.DataFrame, out_dir: Path) -> None:
+def plot(med: pd.DataFrame, out_dir: Path, failed: pd.DataFrame | None = None) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
@@ -84,6 +87,7 @@ def plot(med: pd.DataFrame, out_dir: Path) -> None:
 
     # 1) scaling: total time vs rows (log-log), real = filled, synthetic = hollow
     fig, ax = plt.subplots(figsize=(7.5, 4.4), dpi=200)
+    med = med.assign(engine=med["engine"].str.replace(r" \(.*", "", regex=True))
     for eng in ("pandas", "spark"):
         d = med[med["engine"] == eng].sort_values("input_rows")
         if d.empty:
@@ -95,8 +99,20 @@ def plot(med: pd.DataFrame, out_dir: Path) -> None:
         ax.scatter(syn["input_rows"] / 1e6, syn["total_s"], s=64, facecolor="white", edgecolor=COLORS[eng],
                    linewidth=2, zorder=3)
         last = d.iloc[-1]
+        off = (8, -14) if eng == "pandas" else (8, 0)
         ax.annotate("Pandas" if eng == "pandas" else "PySpark (local[*])", (last["input_rows"] / 1e6, last["total_s"]),
-                    xytext=(8, 0), textcoords="offset points", va="center", color=TEXT, fontsize=10)
+                    xytext=off, textcoords="offset points", va="center", color=TEXT, fontsize=10)
+    # runs that did not finish: mark where Pandas ran out of memory
+    if failed is not None and len(failed):
+        oom = failed[failed["engine"] == "pandas"]
+        if len(oom):
+            first = oom["input_rows"].min() / 1e6
+            ax.axvline(first, color=COLORS["pandas"], lw=1, ls=(0, (1, 2)), zorder=1)
+            from matplotlib.transforms import blended_transform_factory
+
+            ax.text(first, 0.04, " Pandas: out of memory\n (12 GB cap) from 16x",
+                    transform=blended_transform_factory(ax.transData, ax.transAxes),
+                    color=TEXT, fontsize=8, va="bottom", ha="left")
     real_max = med[~med["synthetic"]]["input_rows"].max() / 1e6
     ax.axvline(real_max, color=TEXT2, lw=1, ls=(0, (3, 3)), zorder=1)
     ax.text(real_max, ax.get_ylim()[1], "  real data ends (1.46 M rows)\n  hollow = replicated (synthetic)",
@@ -152,7 +168,7 @@ def main() -> None:
     out_dir = path.parent
     (out_dir / "summary.md").write_text(to_markdown(env, med, failed))
     med.to_csv(out_dir / "summary.csv", index=False)
-    plot(med, out_dir)
+    plot(med, out_dir, failed)
     print((out_dir / "summary.md").read_text())
 
 

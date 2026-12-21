@@ -21,7 +21,14 @@ Raw CSV ─► PySpark (schema, cleaning, features, aggregates) ─► Parquet �
   0.8395). Training from Spark output gives the same metrics.
 * **Measured, not assumed:** Pandas vs PySpark timings and memory at four real
   data sizes plus replicated (synthetic) sizes; see
-  [`docs/experiments.md`](docs/experiments.md).
+  [`docs/experiments.md`](docs/experiments.md). On the real data (1.46 M rows,
+  4-core machine) Pandas is faster: 12.8 s vs 34.9 s end to end. The gap closes
+  as data grows (8x: 120.1 s vs 122.6 s); at 16x and 32x (23 M and 47 M rows)
+  Pandas hits its 12 GB memory cap while Spark finishes in 244 s and 489 s
+  (32x needed 64 shuffle partitions). Spark never got faster per row on this
+  single machine; its value here is bounded memory.
+
+![Pandas vs PySpark scaling](results/benchmark/benchmark_scaling.png)
 
 Status of the BigQuery stage: the loader, schema and SQL were run end to end
 against a **local BigQuery emulator** with all 1,445,000 trips (no Google Cloud

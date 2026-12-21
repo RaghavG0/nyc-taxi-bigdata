@@ -49,7 +49,8 @@ def architecture():
     arrow(ax, (2.0, 4.1), (2.5, 4.1))
     arrow(ax, (5.2, 4.1), (5.7, 4.1))
     arrow(ax, (7.6, 4.1), (8.1, 4.1), "load job")
-    arrow(ax, (6.65, 3.3), (6.65, 2.25), "read Parquet")
+    arrow(ax, (6.65, 3.3), (6.65, 2.25))
+    ax.text(6.73, 2.75, "read Parquet", fontsize=7, color=TEXT2, va="center")
     arrow(ax, (4.9, 1.3), (5.4, 1.3))
     ax.annotate("", xy=(3.6, 2.25), xytext=(3.6, 3.0),
                 arrowprops=dict(arrowstyle="<|-|>", color=LINE, lw=1.4, linestyle=(0, (3, 2))))

@@ -1,0 +1,5 @@
+day_type,period,trips,avg_duration_s,p50_duration_s,p90_duration_s,avg_distance_km,seconds_per_km,avg_speed_kmph
+weekday,off_peak,577629,871.3,625,323,3.67,237.6,14.79
+weekday,peak,455169,854.7,623,281,3.13,273.1,12.89
+weekend,off_peak,275354,781.6,697,653,3.62,216.1,15.98
+weekend,peak,136848,751.1,474,328,3.37,223.1,15.65

@@ -1,0 +1,23 @@
+2026-12-20 19:05:45,819 INFO __main__: rows=1445000 train=1156000 test=289000
+2026-12-20 19:07:16,565 INFO __main__: {'model': 'Linear Regression (Baseline)', 'MAE': 268.593882526624, 'RMSE': 393.2390260904365, 'R2': 0.6368615587817863}
+Fitting 3 folds for each of 5 candidates, totalling 15 fits
+[CV] END model__colsample_bytree=0.9, model__learning_rate=0.03, model__max_depth=8, model__min_child_weight=3, model__n_estimators=700, model__reg_lambda=5, model__subsample=1.0; total time=  54.5s
+[CV] END model__colsample_bytree=0.9, model__learning_rate=0.03, model__max_depth=8, model__min_child_weight=3, model__n_estimators=700, model__reg_lambda=5, model__subsample=1.0; total time=  28.8s
+[CV] END model__colsample_bytree=0.9, model__learning_rate=0.03, model__max_depth=8, model__min_child_weight=3, model__n_estimators=700, model__reg_lambda=5, model__subsample=1.0; total time=  29.1s
+[CV] END model__colsample_bytree=0.9, model__learning_rate=0.08, model__max_depth=6, model__min_child_weight=5, model__n_estimators=700, model__reg_lambda=10, model__subsample=0.9; total time=  18.0s
+[CV] END model__colsample_bytree=0.9, model__learning_rate=0.08, model__max_depth=6, model__min_child_weight=5, model__n_estimators=700, model__reg_lambda=10, model__subsample=0.9; total time=  48.5s
+[CV] END model__colsample_bytree=0.9, model__learning_rate=0.08, model__max_depth=6, model__min_child_weight=5, model__n_estimators=700, model__reg_lambda=10, model__subsample=0.9; total time=  19.7s
+[CV] END model__colsample_bytree=0.9, model__learning_rate=0.05, model__max_depth=8, model__min_child_weight=5, model__n_estimators=700, model__reg_lambda=5, model__subsample=1.0; total time=  25.6s
+[CV] END model__colsample_bytree=0.9, model__learning_rate=0.05, model__max_depth=8, model__min_child_weight=5, model__n_estimators=700, model__reg_lambda=5, model__subsample=1.0; total time=  26.0s
+[CV] END model__colsample_bytree=0.9, model__learning_rate=0.05, model__max_depth=8, model__min_child_weight=5, model__n_estimators=700, model__reg_lambda=5, model__subsample=1.0; total time=  26.1s
+[CV] END model__colsample_bytree=0.9, model__learning_rate=0.05, model__max_depth=8, model__min_child_weight=3, model__n_estimators=500, model__reg_lambda=10, model__subsample=0.8; total time=  21.2s
+[CV] END model__colsample_bytree=0.9, model__learning_rate=0.05, model__max_depth=8, model__min_child_weight=3, model__n_estimators=500, model__reg_lambda=10, model__subsample=0.8; total time=  22.1s
+[CV] END model__colsample_bytree=0.9, model__learning_rate=0.05, model__max_depth=8, model__min_child_weight=3, model__n_estimators=500, model__reg_lambda=10, model__subsample=0.8; total time=  23.6s
+[CV] END model__colsample_bytree=1.0, model__learning_rate=0.03, model__max_depth=10, model__min_child_weight=1, model__n_estimators=700, model__reg_lambda=1, model__subsample=0.8; total time=  48.7s
+[CV] END model__colsample_bytree=1.0, model__learning_rate=0.03, model__max_depth=10, model__min_child_weight=1, model__n_estimators=700, model__reg_lambda=1, model__subsample=0.8; total time=  46.0s
+[CV] END model__colsample_bytree=1.0, model__learning_rate=0.03, model__max_depth=10, model__min_child_weight=1, model__n_estimators=700, model__reg_lambda=1, model__subsample=0.8; total time=  50.3s
+2026-12-20 19:16:22,644 INFO __main__: {'model': 'XGBoost (Tuned, RandomizedSearchCV)', 'MAE': 166.81642150878906, 'RMSE': 262.013850421118, 'R2': 0.8387842178344727}
+                              model        MAE       RMSE       R2
+       Linear Regression (Baseline) 268.593883 393.239026 0.636862
+XGBoost (Tuned, RandomizedSearchCV) 166.816422 262.013850 0.838784
+-> /home/user/nyc-taxi-bigdata/results/trip_duration_spark_original.json

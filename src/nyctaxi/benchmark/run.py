@@ -169,7 +169,9 @@ def worker(engine: str, csv: str, weather: str, out_path: str, mem_cap_gb: float
             from nyctaxi.spark.session import get_spark
 
             t0 = time.perf_counter()
-            spark = get_spark(load_settings().spark, app_name="benchmark")
+            spark_settings = load_settings().spark
+            result["spark_shuffle_partitions"] = spark_settings.shuffle_partitions
+            spark = get_spark(spark_settings, app_name="benchmark")
             result["spark_startup_s"] = round(time.perf_counter() - t0, 3)
             mon.start()
             base = mon.rss()
@@ -185,7 +187,11 @@ def worker(engine: str, csv: str, weather: str, out_path: str, mem_cap_gb: float
     except MemoryError:
         result.update(status="MemoryError", note=f"exceeded address-space cap of {mem_cap_gb} GB")
     except Exception as exc:  # record, do not hide
-        result.update(status="error", error=repr(exc)[:500])
+        msg = str(exc)
+        if "UNABLE_TO_ACQUIRE_MEMORY" in msg or "OutOfMemory" in msg:
+            result.update(status="SparkOutOfMemory", error=msg[:300])
+        else:
+            result.update(status="error", error=repr(exc)[:500])
     mon.stop_flag = True
     result["peak_mem_mb"] = round(mon.peak / 2**20, 1)
     result["wall_s_incl_startup"] = round(time.perf_counter() - t_all, 3)
@@ -252,6 +258,10 @@ def main(argv: list[str] | None = None) -> None:
     if out_file.exists():  # resume / append
         old = json.loads(out_file.read_text())
         payload["runs"] = old.get("runs", [])
+        # keep the environment of the first invocation; later ones may override settings
+        payload["environment"] = old.get("environment", payload["environment"])
+        if payload["environment"] != environment():
+            log.warning("environment differs from the one recorded in %s", out_file)
     for scale in args.scales:
         csv, n_rows, synthetic = prepare_dataset(s.trips_csv, scale, work)
         reps = args.repeat_large if synthetic else args.repeat

@@ -1,0 +1,7 @@
+2026-12-20 19:16:26,531 INFO __main__: rows=1445005 train=1156004 test=289001
+2026-12-20 19:17:48,974 INFO __main__: {'model': 'Linear Regression (Baseline)', 'MAE': 268.2684139435254, 'RMSE': 392.80867712603293, 'R2': 0.6381468888540077}
+2026-12-20 19:18:47,991 INFO __main__: {'model': 'XGBoost (fixed params)', 'MAE': 166.93484497070312, 'RMSE': 261.43819477555303, 'R2': 0.8397093415260315}
+                       model        MAE       RMSE       R2
+Linear Regression (Baseline) 268.268414 392.808677 0.638147
+      XGBoost (fixed params) 166.934845 261.438195 0.839709
+-> results/trip_duration_spark_idmode_fixedbest.json

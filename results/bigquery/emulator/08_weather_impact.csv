@@ -1,0 +1,3 @@
+day_weather,days,avg_trips_per_day,avg_speed_kmph,avg_duration_s,avg_precip_in
+dry,124,7944.8,14.53,841.2,0.0
+rain,58,7928.3,14.57,826.0,0.309
