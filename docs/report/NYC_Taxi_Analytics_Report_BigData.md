@@ -31,7 +31,7 @@ with the original trip-duration model reading the Spark output.
 | Pandas vs PySpark, real data (1.46 M rows, 4 cores) | Pandas 12.8 s, Spark 34.9 s: Pandas is faster at this size |
 | Pandas vs PySpark, 8x to 32x replicated data | equal at 8x (120 s vs 123 s); at 16x and 32x Pandas runs out of its 12 GB memory limit, Spark finishes (244 s, 489 s) |
 | Load into Google BigQuery (real project) | 1,445,000 trips in 8 load jobs, 183 s; row count verified against the Parquet files; 5 aggregate tables loaded |
-| 10 analytical SQL queries on BigQuery | 10/10 succeeded, 0.2 to 0.8 s each, 23 to 85 MB processed each (6 to 20 % of the table); every exact column matches an independent Pandas recomputation; approximate medians within 0.16 % of exact |
+| 10 analytical SQL queries on BigQuery | 10/10 succeeded in each of two runs, 0.2 to 1.3 s each, 23 to 85 MB processed each (6 to 20 % of the table); every exact column matches an independent Pandas recomputation; approximate medians within 0.16 % of exact |
 | Automated tests | 38 pass, plus a BigQuery round-trip test against a local emulator |
 
 The main lesson is a measured one: for this dataset Pandas is the faster tool,
@@ -396,21 +396,23 @@ connection; loading from Cloud Storage would avoid that. BigQuery reports
 
 ## 7.3 Query performance
 
-Each of the ten queries ran once with the query cache disabled:
+The ten queries were run twice (`make bq-queries`), both times with the query
+cache disabled. Bytes and slot time below are from the first run; the last
+column is the second run's server time.
 
-| # | query | MB processed | % of table | MB billed | slot ms | server time s | rows |
-|---|---|---:|---:|---:|---:|---:|---:|
-| 01 | daily trip volume | 23.1 | 5.6 | 24.1 | 128 | 0.24 | 182 |
-| 02 | hourly trip volume | 46.2 | 11.1 | 47.2 | 261 | 0.21 | 24 |
-| 03 | top pickup zones | 77.8 | 18.7 | 78.6 | 388 | 0.20 | 20 |
-| 04 | weekday vs weekend | 47.7 | 11.5 | 48.2 | 261 | 0.20 | 24 |
-| 05 | zone × period duration | 66.3 | 15.9 | 67.1 | 662 | 0.27 | 75 |
-| 06 | peak-hour duration | 70.8 | 17.0 | 71.3 | 680 | 0.20 | 4 |
-| 07 | zone congestion | 63.8 | 15.3 | 64.0 | 300 | 0.22 | 20 |
-| 08 | weather impact | 57.8 | 13.9 | 58.7 | 352 | 0.22 | 2 |
-| 09 | monthly vendor mix | 46.2 | 11.1 | 47.2 | 337 | 0.20 | 6 |
-| 10 | data quality | 85.3 | 20.5 | 86.0 | 3,917 | 0.82 | 1 |
-| | **total** | **585.1** | | **592.4** | | | |
+| # | query | MB processed | % of table | MB billed | slot ms | rows | server s, run 1 | server s, run 2 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 01 | daily trip volume | 23.1 | 5.6 | 24.1 | 128 | 182 | 0.24 | 0.24 |
+| 02 | hourly trip volume | 46.2 | 11.1 | 47.2 | 261 | 24 | 0.21 | 0.20 |
+| 03 | top pickup zones | 77.8 | 18.7 | 78.6 | 388 | 20 | 0.20 | 0.34 |
+| 04 | weekday vs weekend | 47.7 | 11.5 | 48.2 | 261 | 24 | 0.20 | 0.21 |
+| 05 | zone × period duration | 66.3 | 15.9 | 67.1 | 662 | 75 | 0.27 | 0.25 |
+| 06 | peak-hour duration | 70.8 | 17.0 | 71.3 | 680 | 4 | 0.20 | 0.96 |
+| 07 | zone congestion | 63.8 | 15.3 | 64.0 | 300 | 20 | 0.22 | 0.19 |
+| 08 | weather impact | 57.8 | 13.9 | 58.7 | 352 | 2 | 0.22 | 0.17 |
+| 09 | monthly vendor mix | 46.2 | 11.1 | 47.2 | 337 | 6 | 0.20 | 0.19 |
+| 10 | data quality | 85.3 | 20.5 | 86.0 | 3,917 | 1 | 0.82 | 1.28 |
+| | **total** | **585.1** | | **592.4** | | | | |
 
 ![Bytes processed per query, as a share of the 416 MB trips table.](../figures/bq_bytes_per_query.png)
 
@@ -421,8 +423,13 @@ Each of the ten queries ran once with the query cache disabled:
   The bytes are exactly rows × column widths: query 01 touches two 8-byte
   columns (`pickup_date`, `trip_duration`), and 1,445,000 × 16 bytes =
   23,120,000 bytes, the reported figure.
-* **Every query took under a second** of server time (0.20 to 0.82 s); the
-  client-side time of 1.5 to 2.1 s is network and job set-up.
+* **Every query finished in under 1.3 s** of server time (0.17 to 1.28 s
+  across both runs); the client-side time of 1.5 to 2.9 s is network and job
+  set-up. Times vary between runs (query 06: 0.20 s, then 0.96 s) because they
+  depend on BigQuery's shared capacity at that moment.
+* **The bytes are deterministic.** The second run processed exactly the same
+  number of bytes as the first for all ten queries, so cost is predictable;
+  run time is not.
 * **The dry-run estimate equalled the processed bytes for all ten queries.**
   All ten queries cover the full date range (January to June), so no storage
   blocks could be skipped, and none were.
@@ -430,8 +437,9 @@ Each of the ten queries ran once with the query cache disabled:
   BigQuery's free 1 TB of queries per month.
 * **Not measured.** Partition pruning (the sandbox prevents date partitions)
   and the saving from clustering (the storage experiment, which compares a
-  clustered table with an unclustered copy, failed on a leftover table from
-  the first attempt; that bug is fixed and the experiment can be re-run with
+  clustered table with an unclustered copy, failed in both runs on a leftover
+  table from the first sandbox attempt; the fix, which drops that table first,
+  was merged after the second run, and the experiment can be re-run with
   `python -m nyctaxi.bigquery.queries --demo-storage`). No performance gain
   from partitioning or clustering is claimed.
 
@@ -526,7 +534,7 @@ outputs are committed under `results/`.
 | Task 1 reproduction | LR identical to the report; XGBoost within 0.12 s MAE | `results/trip_duration_*.json` |
 | Benchmark | Pandas faster up to 8x; Spark alone completes 16x and 32x | `results/benchmark/` |
 | BigQuery load | 1,445,000 rows + 5 aggregates, counts verified | `results/bigquery/real/load_stats.json` |
-| BigQuery SQL | 10/10 queries, 585 MB processed in total, all exact columns match Pandas | `results/bigquery/real/` |
+| BigQuery SQL | 10/10 queries in two runs, 585 MB processed per run (identical bytes), all exact columns match Pandas | `results/bigquery/real/` |
 | Tests | 38 passed; emulator round-trip test passes | `pytest -q` |
 
 **Errors found and fixed during the work** (details in `docs/experiments.md`):

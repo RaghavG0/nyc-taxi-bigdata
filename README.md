@@ -32,7 +32,7 @@ Raw CSV ─► PySpark (schema, cleaning, features, aggregates) ─► Parquet �
 
 **BigQuery runs on Google Cloud.** All 1,445,000 trips and 5 aggregate
 tables were loaded into a real BigQuery project, with row counts verified.
-The 10 SQL queries ran in 0.2 to 0.8 s each and read 23 to 85 MB each (6 to
+The 10 SQL queries ran in 0.2 to 1.3 s each (two runs, identical bytes) and read 23 to 85 MB each (6 to
 20 % of the 416 MB table, because only referenced columns are scanned). Every
 exact result matches an independent Pandas recomputation
 ([`results/bigquery/real/`](results/bigquery/real)). The project was a
